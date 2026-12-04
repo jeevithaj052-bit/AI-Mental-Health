@@ -15,7 +15,11 @@
   :root:not([data-theme="light"]){
     --bg:#13101e; --surface:#1c1829; --sunk:#252036; --line:#2f2a45; --line-strong:#40395e;
     --text:#ece9f8; --muted:#a49fc0; --accent:#9d85ff; --accent-ink:#17122a; --accent-soft:#2c2548;
+<<<<<<< HEAD
     --danger:#ea70ff; --ok:#4cd6a0; --ring:rgba(157,133,255,.14);
+=======
+    --danger:#ff7d70; --ok:#4cd6a0; --ring:rgba(157,133,255,.14);
+>>>>>>> 938e010e5767b4f9236b4e01a73ae5ee8feff6db
   }
 }
 :root[data-theme="dark"]{
