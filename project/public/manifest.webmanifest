@@ -1,0 +1,10 @@
+{
+  "name": "MindCare AI",
+  "short_name": "MindCare",
+  "description": "A private wellness companion: mood check-ins, journal, breathing and a mood garden.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4fc",
+  "theme_color": "#6a4be0",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
