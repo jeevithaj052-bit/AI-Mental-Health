@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MindCare Chatbot Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  --bg:#f6f4fc; --surface:#fff; --sunk:#f1eefb; --line:#e6e1f4; --line2:#d4cdec;
+  --text:#27223f; --muted:#6a6585; --accent:#6a4be0; --accent-ink:#fff; --soft:#ece7ff; --ok:#1c8f61;
+  --display:'Fraunces',Georgia,serif; --ui:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#13101e;--surface:#1c1829;--sunk:#252036;--line:#2f2a45;--line2:#40395e;--text:#ece9f8;--muted:#a49fc0;--accent:#9d85ff;--accent-ink:#17122a;--soft:#2c2548;--ok:#4cd6a0}
+}
+:root[data-theme="dark"]{--bg:#13101e;--surface:#1c1829;--sunk:#252036;--line:#2f2a45;--line2:#40395e;--text:#ece9f8;--muted:#a49fc0;--accent:#9d85ff;--accent-ink:#17122a;--soft:#2c2548;--ok:#4cd6a0}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--ui);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 24px 56px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.logo{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d3c5ff,#8a6cf0 60%,#6a4be0);flex-shrink:0}
+h1{font-family:var(--display);font-weight:600;font-size:30px;line-height:1.15;margin:0;letter-spacing:-.3px}
+.lede{color:var(--muted);margin:6px 0 24px;max-width:70ch}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13.5px}
+/* chat */
+.chat{display:flex;flex-direction:column;height:640px;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.chat-head .logo{width:36px;height:36px}
+.chat-head b{display:block;line-height:1.2}.chat-head small{color:var(--muted);font-size:12.5px}
+.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:82%;display:flex;flex-direction:column;align-items:flex-start}
+.m.user{align-self:flex-end;align-items:flex-end}
+.bub{padding:11px 15px;border-radius:18px;border-top-left-radius:6px;background:var(--sunk);white-space:pre-wrap;font-size:15px}
+.m.user .bub{background:var(--accent);color:var(--accent-ink);border-radius:18px;border-top-right-radius:6px}
+.tag{font-size:12px;color:var(--muted);margin-top:5px}
+.dots{display:flex;gap:5px;padding:5px 2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.35;animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 20px 12px}
+.chip{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip:hover{color:var(--accent);border-color:var(--accent)}
+.composer{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
+.composer input{flex:1;border:1px solid var(--line2);background:var(--bg);border-radius:14px;padding:12px 14px}
+.btn{border:0;border-radius:999px;padding:11px 22px;background:var(--accent);color:var(--accent-ink);font-weight:800}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.btn.small{padding:7px 15px;font-size:13.5px}
+/* inspector */
+.side{display:flex;flex-direction:column;gap:20px}
+.panel{padding:22px}
+.pipe{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pipe li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--sunk);color:var(--muted);font-size:14px;transition:background .2s,color .2s}
+.pipe li b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font-size:12px;flex-shrink:0}
+.pipe li.on{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.pipe li.on b{color:var(--accent)}
+.pipe li.skip{opacity:.55}
+.verdict{display:flex;align-items:center;gap:14px;margin:16px 0 14px}
+.verdict .e{font-size:38px}
+.verdict b{font-family:var(--display);font-size:22px;display:block;line-height:1.1}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:92px 1fr 40px;gap:10px;align-items:center;font-size:13.5px}
+.bar .track{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar .fill{display:block;height:100%;border-radius:99px;transition:width .5s}
+.bar span:last-child{text-align:right;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;margin-top:12px}
+.note{margin-top:12px;font-size:13.5px;color:var(--muted);background:var(--sunk);border-radius:12px;padding:10px 14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats span{font-size:12.5px;background:var(--sunk);border-radius:999px;padding:4px 11px;color:var(--muted)}
+.teach{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.teach input{flex:1;min-width:180px;border:1px solid var(--line2);background:var(--bg);border-radius:12px;padding:10px 12px}
+.teach select{border:1px solid var(--line2);background:var(--bg);border-radius:12px;padding:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:700;font-size:14px;z-index:20}
+.foot{margin-top:22px;color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.chat{height:560px}.wrap{padding:22px 16px 48px}h1{font-size:25px}.bar{grid-template-columns:84px 1fr 38px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo" aria-hidden="true"></div><h1>MindCare chatbot demo</h1></header>
+  <p class="lede">A small chatbot that runs entirely on this page. It is not a large AI model: it learns from <span id="rows">a CSV of labelled sentences</span> and decides each reply with the four steps on the right. Try English or Hinglish, then teach it a new sentence and watch it change.</p>
+
+  <div class="grid">
+    <section class="card chat" aria-label="Chat">
+      <div class="chat-head"><div class="logo" aria-hidden="true"></div><div><b>MindCare AI</b><small>Demo · general wellness support, not medical advice</small></div></div>
+      <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <div class="composer">
+        <input id="inp" type="text" placeholder="Tell me how you're feeling…" aria-label="Message" autocomplete="off">
+        <button class="btn" id="send">Send</button>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card panel" aria-label="How the chatbot decided">
+        <h2>How it decided</h2>
+        <p class="hint">Updates after every message.</p>
+        <ol class="pipe" id="pipe">
+          <li data-r="safety"><b>1</b>Safety check: urgent words get helpline info</li>
+          <li data-r="keyword"><b>2</b>Topic keywords: sleep, motivation, loneliness…</li>
+          <li data-r="classifier"><b>3</b>Trained model: guesses the emotion</li>
+          <li data-r="fallback"><b>4</b>Not sure: asks a gentle question</li>
+        </ol>
+        <div id="verdict"><p class="empty">Send a message to see what the model thinks.</p></div>
+      </section>
+
+      <section class="card panel" aria-label="Teach the chatbot">
+        <h2>Teach it a sentence</h2>
+        <p class="hint">Add an example and the model retrains instantly in your browser. Nothing is saved or sent anywhere.</p>
+        <p class="note" style="margin-top:12px"><b>Try this:</b> send <i>I am gutted</i> and see it say "not sure". Then teach it <i>I am absolutely gutted</i> as <b>sad</b>, and send <i>I am gutted</i> again.</p>
+        <div class="teach">
+          <input id="tsent" type="text" placeholder="e.g. I am absolutely gutted" aria-label="Example sentence">
+          <select id="tlab" aria-label="Emotion"></select>
+          <button class="btn small" id="tbtn">Teach</button>
+        </div>
+        <div class="stats" id="stats"></div>
+        <p style="margin:12px 0 0"><button class="btn ghost small" id="reset">Reset to the original dataset</button></p>
+      </section>
+    </div>
+  </div>
+  <p class="foot">MindCare gives general wellness support. It is not therapy and cannot diagnose anything.<br>If you are in danger, call your local emergency number (India: 112; Tele-MANAS 14416).</p>
+</div>
+
+<script>
+/*__ENGINE__*/
+
+const DATASET_CSV = __DATASET_JSON__;
+const RESPONSES = __RESPONSES_JSON__;
+
+const EMO = {
+  happy:{e:'😊',c:'#f6c93f'}, calm:{e:'😌',c:'#35c995'}, neutral:{e:'😐',c:'#9aa3b5'},
+  sad:{e:'😔',c:'#5b86e8'}, anxious:{e:'😟',c:'#ee82bb'}, angry:{e:'😠',c:'#ee6a5a'}
+};
+const RULE_TEXT = {safety:'Safety check', keyword:'Topic keyword', classifier:'Trained model', fallback:'Not sure, so a gentle question'};
+const EXAMPLES = ['I feel sad today','my exam is tomorrow and I am freaking out','mujhe bahut tension ho rahi hai','I am not happy at all','bahut gussa hai yaar','what a quiet relaxing evening','I need some motivation'];
+
+const $ = id => document.getElementById(id);
+const original = parseCSV(DATASET_CSV);
+let data = original.map(d => ({...d}));
+let model = trainClassifier(data);
+const getReply = createEngine(RESPONSES, t => model.classify(t));
+let busy = false;
+
+function toast(msg){ const el=document.createElement('div'); el.className='toast'; el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+function add(role, text, tag){
+  const m=document.createElement('div'); m.className='m '+(role==='user'?'user':'');
+  const b=document.createElement('div'); b.className='bub'; b.textContent=text; m.appendChild(b);
+  if(tag){const t=document.createElement('div'); t.className='tag'; t.textContent=tag; m.appendChild(t);}
+  $('msgs').appendChild(m); $('msgs').scrollTop=$('msgs').scrollHeight; return m;
+}
+function renderStats(){
+  $('rows').textContent = data.length + ' labelled sentences';
+  const c={}; data.forEach(d=>c[d.label]=(c[d.label]||0)+1);
+  $('stats').innerHTML=''; 
+  Object.keys(EMO).forEach(l=>{ const s=document.createElement('span'); s.textContent=EMO[l].e+' '+l+' '+(c[l]||0); $('stats').appendChild(s); });
+}
+function renderInspector(r){
+  document.querySelectorAll('#pipe li').forEach(li=>{
+    const order=['safety','keyword','classifier','fallback'], i=order.indexOf(li.dataset.r), j=order.indexOf(r.rule);
+    li.className = i===j ? 'on' : i<j ? 'skip' : '';
+  });
+  const v=$('verdict'); v.innerHTML='';
+  if(r.rule==='safety'){
+    v.innerHTML='<p class="note">The safety check ran first and replaced the normal flow, so real helplines were shown. This is the part you would keep even if you later add a larger AI model.</p>'; return;
+  }
+  const probs=Object.entries(r.probs).sort((a,b)=>b[1]-a[1]), top=probs[0];
+  const head=document.createElement('div'); head.className='verdict';
+  if(r.rule==='classifier'){
+    head.innerHTML='<span class="e"></span><div><b></b><span class="hint"></span></div>';
+    head.querySelector('.e').textContent=EMO[r.mood].e; head.querySelector('b').textContent='Sounds '+r.mood;
+    head.querySelector('.hint').textContent=Math.round(r.confidence*100)+'% sure · rule used: '+RULE_TEXT[r.rule];
+  } else if(r.rule==='keyword'){
+    head.innerHTML='<span class="e">🔑</span><div><b></b><span class="hint"></span></div>';
+    head.querySelector('b').textContent='Matched a topic keyword'; head.querySelector('.hint').textContent='The model\'s guess is shown below for comparison.';
+  } else {
+    head.innerHTML='<span class="e">🤔</span><div><b>Not sure yet</b><span class="hint">Too few known words or too close to call. It asks a question instead of guessing.</span></div>';
+  }
+  v.appendChild(head);
+  const bars=document.createElement('div'); bars.className='bars';
+  probs.forEach(([l,p])=>{
+    const row=document.createElement('div'); row.className='bar';
+    row.innerHTML='<span></span><span class="track"><span class="fill"></span></span><span></span>';
+    row.children[0].textContent=EMO[l].e+' '+l; const f=row.querySelector('.fill'); f.style.background=EMO[l].c; f.style.width=Math.max(1,Math.round(p*100))+'%';
+    row.children[2].textContent=Math.round(p*100)+'%'; bars.appendChild(row);
+  });
+  v.appendChild(bars);
+}
+function send(text){
+  text=(text||'').trim(); if(!text||busy) return; busy=true; $('inp').value='';
+  add('user', text);
+  const typing=add('bot',''); typing.querySelector('.bub').innerHTML='<div class="dots" aria-label="typing"><i></i><i></i><i></i></div>';
+  const r=getReply(text);
+  setTimeout(()=>{ typing.remove(); add('bot', r.text, r.rule==='classifier' ? 'detected: '+EMO[r.mood].e+' '+r.mood : r.rule==='keyword' ? 'topic keyword' : ''); renderInspector(r); busy=false; }, 650+Math.random()*350);
+}
+
+// setup
+add('bot', "Hi, I'm MindCare. I'm here to listen. How are you feeling today?");
+EXAMPLES.forEach(t=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=t; b.onclick=()=>send(t); $('chips').appendChild(b); });
+Object.keys(EMO).forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=EMO[l].e+' '+l; $('tlab').appendChild(o); });
+$('send').onclick=()=>send($('inp').value);
+$('inp').onkeydown=e=>{ if(e.key==='Enter') send($('inp').value); };
+$('tbtn').onclick=()=>{
+  const t=$('tsent').value.trim(); if(!t) return toast('Type an example sentence first');
+  data.push({text:t,label:$('tlab').value}); model=trainClassifier(data); renderStats(); $('tsent').value='';
+  toast('Learned it. Now '+data.length+' sentences. Try a similar message.');
+};
+$('reset').onclick=()=>{ data=original.map(d=>({...d})); model=trainClassifier(data); renderStats(); toast('Back to the original dataset'); };
+renderStats();
+</script>
+</body>
+</html>

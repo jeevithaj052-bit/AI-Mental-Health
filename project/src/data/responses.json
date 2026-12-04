@@ -1,0 +1,19 @@
+{
+  "crisis": "I'm really glad you told me, and I'm concerned about you. You deserve support from a real person right now.\n\nIf you might act on these thoughts or you're in immediate danger, please call your local emergency number. In India you can reach Tele-MANAS at 14416 (free, 24/7). Elsewhere, you can find a crisis line at findahelpline.com.\n\nIf you can, tell someone near you how you feel. I'm here to keep talking too. Are you safe right now?",
+  "keywords": [
+    { "pattern": "(sleep|insomnia|can'?t sleep|exhaust)", "replies": ["Poor sleep makes everything feel harder. Try dimming lights and putting screens away 30 minutes before bed, and keep a steady wake-up time. What does your night usually look like?"] },
+    { "pattern": "(motivat|lazy|procrastin|stuck|no energy|can'?t focus|unmotivated)", "replies": ["Motivation usually follows action, not the other way around. Pick something that takes only 5 minutes and start there. What could that be today?", "Being stuck is common, and it isn't laziness. Break the task into the smallest possible step. What would that first step be?"] },
+    { "pattern": "(lonely|alone|no one|nobody|isolated|left out)", "replies": ["Feeling lonely is painful, and it doesn't mean something is wrong with you. I'm here with you now. Is there one person you could send a small message to today?", "I'm glad you reached out. Loneliness often eases with small connections. Would you like to talk about what's been making you feel this way?"], "mood": "sad" },
+    { "pattern": "^(hi|hello|hey|hii+|namaste|good (morning|evening|afternoon))\\b", "replies": ["Hello! I'm glad you're here. How are you feeling today?"] },
+    { "pattern": "(thank|thanks|helpful)", "replies": ["You're welcome. I'm here whenever you want to talk. 💙"] }
+  ],
+  "emotions": {
+    "sad":     ["I'm really sorry you're feeling this way. It's okay to feel sad, and I'm glad you said it out loud. Do you want to tell me what's been weighing on you?", "That sounds heavy. You don't have to push the feeling away here. What do you think set it off today?"],
+    "anxious": ["Feeling stressed or anxious is your mind telling you that you're carrying a lot. Let's make it smaller. Try one slow breath: in for 4, out for 6. What is pressing on you most right now?", "Anxiety can feel really loud. Name 5 things you can see and 4 you can hear. It helps bring you back to right now. What's making you anxious?"],
+    "angry":   ["It makes sense to feel frustrated. Before anything else, let your exhale be long and slow a few times. What happened?", "Anger often sits on top of hurt or stress. Want to tell me what triggered it?"],
+    "happy":   ["That's lovely to hear! What's been going well? Holding onto good moments helps on harder days.", "I'm glad you're feeling good. Want to log it in the Mood Tracker so you can look back on it?"],
+    "calm":    ["That sounds peaceful. What helped you get to this calm place? It's worth remembering for busier days.", "I'm glad you feel settled. Would you like a few ideas to keep that calm going?"],
+    "neutral": ["Thank you for sharing that. Can you tell me a bit more about how your day has been?", "That's okay. Not every day has to be big. Is there anything small you'd like to feel better about?"]
+  },
+  "fallback": ["Thank you for sharing that. Can you tell me a bit more about how it's making you feel?", "I'm listening. What part of this is on your mind the most?", "That makes sense. How long have you been feeling this way?"]
+}

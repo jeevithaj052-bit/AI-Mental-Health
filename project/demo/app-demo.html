@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MindCare AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  --bg:#f5f2ff; --bg2:#fdeff8; --surface:#ffffff; --soft:#f3efff; --line:#ebe6fb;
+  --text:#2b2644; --muted:#7b7697; --accent:#7c5cf0; --accent2:#e04fa8;
+  --grad:linear-gradient(135deg,#7c5cf0,#e04fa8);
+  --bot:#f6e9fb; --shadow:0 10px 40px rgba(124,92,240,.10);
+  --happy:#fbd24e; --calm:#2fd9a0; --neutral:#9aa3b5; --sad:#5b86e8; --anxious:#f08ac0; --angry:#ef6b5b;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15121f; --bg2:#1b1226; --surface:#1f1b2e; --soft:#272240; --line:#33304d;
+    --text:#ece9f8; --muted:#a29dbd; --bot:#2b2243; --shadow:0 10px 40px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15121f; --bg2:#1b1226; --surface:#1f1b2e; --soft:#272240; --line:#33304d;
+  --text:#ece9f8; --muted:#a29dbd; --bot:#2b2243; --shadow:0 10px 40px rgba(0,0,0,.35);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text);
+  background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.app{display:flex;min-height:100%}
+/* sidebar */
+.side{width:250px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px 18px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-size:22px;margin-bottom:10px;box-shadow:0 8px 20px rgba(124,92,240,.3)}
+.brand h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.3px}
+.brand small{color:var(--muted);font-size:12.5px}
+nav{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.nav{display:flex;align-items:center;gap:14px;padding:13px 14px;border:0;background:transparent;border-radius:14px;text-align:left;font-weight:700;font-size:15px;color:var(--text);transition:background .15s}
+.nav .ic{font-size:20px;width:26px;text-align:center}
+.nav:hover{background:var(--soft)}
+.nav[aria-current="page"]{background:linear-gradient(135deg,#7c5cf0,#9b7bf5);color:#fff;box-shadow:0 8px 18px rgba(124,92,240,.28)}
+.side-note{margin-top:auto;background:var(--soft);border-radius:14px;padding:14px;font-size:13px;color:var(--muted);line-height:1.45}
+/* main */
+main{flex:1;min-width:0;padding:30px 36px 48px}
+.wrap{max-width:900px;margin:0 auto}
+h2.page{margin:0 0 4px;font-size:30px;font-weight:800;letter-spacing:-.5px}
+h2.page.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.card h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.card p.hint{margin:0 0 16px;color:var(--muted);font-size:14px}
+.btn{border:0;border-radius:999px;padding:12px 26px;font-weight:800;color:#fff;background:var(--grad);box-shadow:0 8px 20px rgba(160,80,220,.28);transition:transform .12s,opacity .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--soft);color:var(--text);box-shadow:none}
+.btn.small{padding:8px 18px;font-size:14px}
+.btn.danger{background:#e5594b;box-shadow:none}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+.stat .si{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+/* chart */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--muted);font-size:12px;font-family:inherit}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.scroll-x{overflow-x:auto}
+/* status + recs */
+.status{display:flex;align-items:center;gap:18px;background:var(--soft);border-radius:18px;padding:18px}
+.status .big{font-size:44px;width:76px;height:76px;border-radius:20px;background:var(--surface);display:grid;place-items:center}
+.status b{font-size:24px;display:block}
+.status small{color:var(--muted)}
+.recs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rec{background:var(--soft);border:0;border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .15s,background .15s}
+.rec:hover{transform:translateY(-3px);background:var(--bot)}
+.rec .ri{font-size:24px}
+.rec b{font-size:16px}.rec span{font-size:13.5px;color:var(--muted)}
+.rec em{font-style:normal;font-size:13px;font-weight:800;color:var(--accent);margin-top:auto}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:14px;padding:12px 4px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.chip-e{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.row b{display:block;font-size:15px}.row small{color:var(--muted);font-size:12.5px}
+.row .when{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.empty .btn{margin-top:12px}
+/* chat */
+.chat-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.qchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted);font-weight:600}
+.qchip:hover{color:var(--accent);border-color:var(--accent)}
+.chatbox{display:flex;flex-direction:column;height:min(640px,calc(100dvh - 190px));min-height:420px;padding:0;overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:24px 22px;display:flex;flex-direction:column;gap:14px}
+.m{display:flex;gap:10px;max-width:86%}
+.m.user{align-self:flex-end;flex-direction:row-reverse}
+.av{width:34px;height:34px;border-radius:50%;background:var(--bot);display:grid;place-items:center;flex-shrink:0;font-size:16px}
+.bub{padding:12px 16px;border-radius:18px;line-height:1.5;font-size:15px;background:var(--bot);border-top-left-radius:6px;white-space:pre-wrap}
+.m.user .bub{background:var(--grad);color:#fff;border-radius:18px;border-top-right-radius:6px}
+.listen{border:0;background:none;color:var(--muted);font-size:12px;padding:4px 0;font-weight:700}
+.listen:hover{color:var(--accent)}
+.dots{display:flex;gap:5px;padding:4px 2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.35;animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.composer{display:flex;gap:10px;align-items:flex-end;padding:14px 16px;border-top:1px solid var(--line);background:var(--soft)}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:16px;padding:12px 16px;font:inherit;max-height:120px}
+.composer .send{width:46px;height:46px;border-radius:14px;border:0;background:var(--grad);color:#fff;font-size:18px}
+.disclaimer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+/* mood tracker */
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:18px 0 26px}
+.mood-btn{border:3px solid transparent;border-radius:20px;padding:22px 6px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;color:#2b2644;transition:transform .15s,border-color .15s}
+.mood-btn .e{font-size:36px}
+.mood-btn:hover{transform:translateY(-4px)}
+.mood-btn[aria-pressed="true"]{border-color:var(--accent);transform:translateY(-4px) scale(1.03);box-shadow:0 12px 24px rgba(124,92,240,.25)}
+textarea.note,input.txt{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:14px;padding:12px 14px;font:inherit}
+label.lbl{display:block;font-weight:800;margin:0 0 8px;font-size:14px}
+.center{text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b2644;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+/* voice */
+.voice{text-align:center;padding:40px 24px}
+.orb{width:92px;height:92px;border-radius:50%;margin:0 auto 18px;background:var(--soft);display:grid;place-items:center;font-size:40px;position:relative}
+.orb.live{animation:pulse 1.2s infinite;background:var(--grad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,79,168,.5)}100%{box-shadow:0 0 0 30px rgba(224,79,168,0)}}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;max-width:320px;margin:16px auto 0}
+.meter i{display:block;height:100%;width:0;background:var(--grad);transition:width .08s}
+.result{margin-top:22px;background:var(--soft);border-radius:18px;padding:18px;display:inline-flex;gap:16px;align-items:center;text-align:left}
+.result .big{font-size:40px}
+/* donut */
+.donut-wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.donut{width:170px;height:170px;border-radius:50%;position:relative;flex-shrink:0}
+.donut::after{content:"";position:absolute;inset:34px;border-radius:50%;background:var(--surface)}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}
+/* wellness */
+.tips li{margin:8px 0}
+.check{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--soft);border-radius:12px;margin-bottom:8px}
+.check li::before{content:"✓";color:var(--accent);font-weight:800}
+.banner{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:20px}
+.banner .btn{margin-left:auto;flex-shrink:0}
+/* settings */
+.set-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.set-row:first-of-type{border-top:0}
+.set-row .t{flex:1}.set-row .t b{display:block}.set-row .t small{color:var(--muted)}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--soft);object-fit:cover;display:grid;place-items:center;font-size:24px;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.lg{width:110px;height:110px;font-size:46px;margin:0 auto 14px}
+.switch{position:relative;width:52px;height:30px;border-radius:99px;border:0;background:#c9c4de;transition:background .2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked="true"]{background:#22c27a}
+.switch[aria-checked="true"]::after{transform:translateX(22px)}
+.sec-t{font-size:12.5px;font-weight:800;color:var(--muted);margin:24px 0 4px}
+@media (max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .recs{grid-template-columns:1fr}
+  main{padding:20px 16px 110px}
+}
+@media (max-width:720px){
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line);z-index:30}
+  .brand,.side-note{display:none}
+  nav{flex-direction:row;width:100%;justify-content:space-around;margin:0;gap:2px}
+  .nav{flex-direction:column;gap:2px;padding:7px 6px;font-size:10.5px;flex:1;align-items:center;text-align:center;border-radius:12px}
+  .nav .ic{font-size:19px}
+  .moods{grid-template-columns:repeat(3,1fr)}
+  .chatbox{height:calc(100dvh - 250px)}
+  h2.page{font-size:25px}
+  .m{max-width:94%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">💜</div>
+      <h1>MindCare AI</h1>
+      <small>Wellness Companion</small>
+    </div>
+    <nav id="nav" aria-label="Main"></nav>
+    <div class="side-note">💙 Take care of your mind, one day at a time.</div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+/* ---------- data + storage ---------- */
+const MOODS = {
+  happy:  {label:'Happy',  e:'😊', c:'var(--happy)',  bg:'linear-gradient(160deg,#fff2a8,#fbd24e)', y:5},
+  calm:   {label:'Calm',   e:'😌', c:'var(--calm)',   bg:'linear-gradient(160deg,#c9f7e1,#7be8bd)', y:4},
+  neutral:{label:'Neutral',e:'😐', c:'var(--neutral)',bg:'linear-gradient(160deg,#e3e5fb,#c6caf2)', y:3},
+  sad:    {label:'Sad',    e:'😔', c:'var(--sad)',    bg:'linear-gradient(160deg,#d3e2ff,#a9c3fa)', y:1},
+  anxious:{label:'Anxious',e:'😟', c:'var(--anxious)',bg:'linear-gradient(160deg,#ffd6ec,#f6a9d3)', y:2},
+  angry:  {label:'Angry',  e:'😠', c:'var(--angry)',  bg:'linear-gradient(160deg,#ffd9d3,#f5a398)', y:1}
+};
+const TRACKER_MOODS = ['happy','calm','neutral','sad','anxious'];
+const KEY = 'mindcare:v1';
+let mem = null;
+function load(){
+  if(mem) return mem;
+  try{ const r = localStorage.getItem(KEY); if(r) mem = JSON.parse(r); }catch(e){}
+  if(!mem) mem = {records:[], profile:{name:'', photo:''}, reminders:true, chat:[]};
+  return mem;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+const S = load();
+
+/* ---------- demo data (matches the reference video: 12 records, latest mood Sad) ---------- */
+function seedDemo(force){
+  if(!force && (S.records.length || S.seeded)) return;
+  const H=3600000, now=Date.now();
+  const rows=[['sad','Voice Detection',73.5,0.1],['sad','Mood Tracker',null,0.2],['neutral','Voice Detection',61,3],['calm','Mood Tracker',null,3.1],
+    ['happy','Mood Tracker',null,3.2],['calm','Mood Tracker',null,26],['happy','Mood Tracker',null,30],['neutral','Mood Tracker',null,50],
+    ['happy','Mood Tracker',null,54],['calm','Mood Tracker',null,75],['sad','Mood Tracker',null,99],['happy','Mood Tracker',null,123]];
+  S.records=rows.map((r,i)=>({id:now-i,mood:r[0],source:r[1],note:'',conf:r[2],t:now-r[3]*H}));
+  if(!S.profile.name) S.profile.name='Neha';
+  S.seeded=true; save();
+}
+seedDemo(false);
+
+/* ---------- helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const sameDay = (a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+function toast(msg){
+  const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
+  $('#toast-root').appendChild(el); setTimeout(()=>el.remove(),2400);
+}
+function addRecord(mood,source,note,conf){
+  S.records.unshift({id:Date.now(),mood,source,note:note||'',conf:conf||null,t:Date.now()});
+  save();
+}
+const latest = () => S.records[0];
+function mostCommon(){
+  const c={}; S.records.forEach(r=>c[r.mood]=(c[r.mood]||0)+1);
+  const top = Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  return top ? {mood:top[0],n:top[1]} : null;
+}
+
+/* ---------- recommendations ---------- */
+const RECS = {
+  happy:{head:'You seem to be feeling happy. Nice, hold on to it.',
+    music:{t:'Feel-good playlist',d:'Upbeat songs to keep the energy up',q:'happy feel good'},
+    ex:{t:'Dance or brisk walk',d:'Move to match your mood',list:['10-minute dance break','20-minute brisk walk','Quick stretch with music']},
+    tip:'Write down what made today good so you can come back to it on harder days.'},
+  calm:{head:'You seem calm. A good moment to build on.',
+    music:{t:'Peaceful instrumentals',d:'Soft sounds that keep the calm going',q:'calm peaceful instrumental'},
+    ex:{t:'Gentle yoga',d:'Keep your body as settled as your mind',list:['10-minute yoga flow','Mindful walking','5-minute body scan']},
+    tip:'Use this calm to do one thing you have been putting off, then rest.'},
+  neutral:{head:'You seem neutral today. That is okay.',
+    music:{t:'Easy focus music',d:'Light background music to ease into the day',q:'lofi focus'},
+    ex:{t:'Short outdoor walk',d:'A little fresh air can shift your day',list:['15-minute walk outside','Shoulder and neck rolls','Drink a glass of water']},
+    tip:'Try one small thing you enjoy today, even if it takes only five minutes.'},
+  sad:{head:'You seem to be feeling sad. Be gentle with yourself.',
+    music:{t:'Calm & healing music',d:'Comforting sounds for a heavy day',q:'calm healing music'},
+    ex:{t:'Gentle movement',d:'Light activity to lift your mood a little',list:['5-minute deep breathing','10-minute slow walk','Gentle stretching']},
+    tip:'Take things one step at a time, and spend a little time doing something comforting. Reaching out to someone you trust can help too.'},
+  anxious:{head:'You seem anxious. Slow breaths can help you settle.',
+    music:{t:'Calming ambient sounds',d:'Slow, steady sounds to ease racing thoughts',q:'calming ambient anxiety relief'},
+    ex:{t:'Breathing exercise',d:'Slow your breathing to slow your thoughts',list:['Box breathing: in 4, hold 4, out 4, hold 4','5-4-3-2-1 grounding','Gentle neck and shoulder stretch']},
+    tip:'Name what you can see, hear and touch right now. It brings your attention back to the present.'},
+  angry:{head:'You seem frustrated. Let some of that energy out safely.',
+    music:{t:'Release & reset playlist',d:'Music to move through the tension',q:'release anger workout'},
+    ex:{t:'Burn off tension',d:'Use movement to let the heat out',list:['10-minute fast walk','Shake out your arms and legs','Slow exhale breathing, 6 counts out']},
+    tip:'Wait a few minutes before reacting or replying. Walk away from the situation first if you can.'}
+};
+
+/* ---------- chat engine: trained on a CSV dataset (shared with the full project) ---------- */
+// Small CSV parser (handles quoted fields). Returns an array of objects keyed by the header row.
+function parseCSV(text) {
+  const rows = []
+  let row = [], cell = '', q = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++ }
+      else if (c === '"') q = false
+      else cell += c
+    } else if (c === '"') q = true
+    else if (c === ',') { row.push(cell); cell = '' }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++
+      row.push(cell); cell = ''
+      if (row.length > 1 || row[0] !== '') rows.push(row)
+      row = []
+    } else cell += c
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row) }
+  const [head, ...body] = rows
+  return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])))
+}
+
+// Multinomial Naive Bayes text-emotion classifier. Pure JavaScript with no imports,
+// so it runs in the app, in the terminal demo and in the evaluation script.
+// Usage: const model = trainClassifier([{ text, label }, ...]); model.classify('I feel down')
+const STOP = new Set(['i','am','is','are','the','a','an','and','to','of','it','my','me','so','that','this','was','be','in','on','at','for','with','as','just','really','very'])
+const NEG = new Set(['not', "don't", 'dont', "can't", 'cant', 'never', 'no', "isn't", "aren't", "wasn't", 'hardly'])
+
+function tokenize(text) {
+  const w = text.toLowerCase().replace(/[^a-z' ]+/g, ' ').split(/\s+/).filter(Boolean)
+  const out = []
+  for (let i = 0; i < w.length; i++) {
+    if (STOP.has(w[i]) && !NEG.has(w[i])) continue
+    // simple negation handling: "not happy" becomes the single token NOT_happy
+    out.push(NEG.has(w[i - 1]) && !NEG.has(w[i]) ? 'NOT_' + w[i] : w[i])
+  }
+  return out
+}
+
+// alpha is the smoothing amount. 0.25 scored best in our 10-split test (see scripts/evaluate.mjs).
+function trainClassifier(data, alpha = 0.25) {
+  const labels = [...new Set(data.map(d => d.label))]
+  const wordCounts = Object.fromEntries(labels.map(l => [l, {}]))
+  const totals = Object.fromEntries(labels.map(l => [l, 0]))
+  const docCounts = Object.fromEntries(labels.map(l => [l, 0]))
+  const vocab = new Set()
+  for (const { text, label } of data) {
+    docCounts[label]++
+    for (const t of tokenize(text)) {
+      wordCounts[label][t] = (wordCounts[label][t] || 0) + 1
+      totals[label]++
+      vocab.add(t)
+    }
+  }
+  // Returns { label, confidence (0-1), known (recognised words), probs: { label: probability } }
+  function classify(text) {
+    const toks = tokenize(text)
+    const known = toks.filter(t => vocab.has(t)).length
+    const logp = {}
+    for (const l of labels) {
+      let s = Math.log(docCounts[l] / data.length)
+      for (const t of toks) {
+        if (!vocab.has(t)) continue
+        s += Math.log(((wordCounts[l][t] || 0) + alpha) / (totals[l] + alpha * vocab.size))
+      }
+      logp[l] = s
+    }
+    const max = Math.max(...Object.values(logp))
+    const exp = Object.fromEntries(labels.map(l => [l, Math.exp(logp[l] - max)]))
+    const sum = Object.values(exp).reduce((a, b) => a + b, 0)
+    const probs = Object.fromEntries(labels.map(l => [l, exp[l] / sum]))
+    const best = labels.reduce((a, b) => (probs[a] > probs[b] ? a : b))
+    return { label: best, confidence: probs[best], known, probs }
+  }
+  return { labels, info: { rows: data.length, labels, vocab: vocab.size }, classify }
+}
+
+// The chatbot's decision logic. Pure JavaScript with no imports.
+// Order: safety check -> topic keywords -> trained emotion model -> gentle fallback.
+// createEngine(responses, classify) returns getReply(text) -> { text, mood?, rule, probs? }
+const CRISIS = /(suicid|kill myself|end my life|want to die|self.?harm|hurt myself|no reason to live|khudkushi|marna chah|mar jana chah|jeena nahi|zindagi khatam|khud ko khatam)/i
+
+function createEngine(R, classify, rng = Math.random) {
+  const pick = a => a[Math.floor(rng() * a.length)]
+  const rules = R.keywords.map(k => ({ ...k, re: new RegExp(k.pattern, 'i') }))
+
+  return function getReply(text) {
+    if (CRISIS.test(text)) return { text: R.crisis, crisis: true, rule: 'safety' }
+    const c = classify(text)
+    for (const k of rules) if (k.re.test(text)) return { text: pick(k.replies), mood: k.mood, rule: 'keyword', probs: c.probs }
+    if (c.known >= 1 && c.confidence >= 0.35)
+      return { text: pick(R.emotions[c.label]), mood: c.label, confidence: c.confidence, probs: c.probs, rule: 'classifier' }
+    return { text: pick(R.fallback), probs: c.probs, rule: 'fallback' }
+  }
+}
+
+const DATASET_CSV = "text,label\r\nA quiet evening with tea left me feeling serene,calm\r\n\"Same as always, nothing new\",neutral\r\n\"I am not sad anymore, I feel great\",happy\r\nIt was a normal day at work,neutral\r\nI laughed so much today and it felt great,happy\r\nIt feels like nothing will get better,sad\r\nPeople keep making me angry,angry\r\nI am not myself lately and feel down,sad\r\nI am so angry right now,angry\r\nI feel hostile and tense,angry\r\nI passed my exam and I feel great,happy\r\nI feel at ease right now,calm\r\nI feel burned out and under pressure,anxious\r\nI feel soothed after a warm bath,calm\r\nLife feels beautiful today,happy\r\nThis traffic makes me furious,angry\r\nI feel better than I have in weeks,happy\r\n\"Nothing exciting, nothing terrible\",neutral\r\nI feel kind of lonely tonight,sad\r\nI feel so relaxed and peaceful tonight,calm\r\n\"I feel okay, nothing special\",neutral\r\nI feel really good about everything,happy\r\n\"I am fine, just going through the day\",neutral\r\nI am not happy at all,sad\r\nI keep thinking about what could go wrong,anxious\r\nI am so mad at everything today,angry\r\nThere is too much pressure on me,anxious\r\nI feel really glad and relieved,happy\r\nThey disrespected me and I am livid,angry\r\nI slept well and feel rested and relaxed,calm\r\nI can't stop overthinking,anxious\r\nToday I feel awesome,happy\r\nI am anxious about the interview,anxious\r\nI don't feel good about anything,sad\r\nI am so happy right now,happy\r\nI can't stop panicking before the test,anxious\r\nToday was an amazing day,happy\r\nMy mind is racing and I can't relax,anxious\r\nI am nervous about tomorrow,anxious\r\nI am calm and taking things one step at a time,calm\r\nI feel frustrated and irritated,angry\r\nI feel miserable today,sad\r\n\"This is so frustrating, nothing works\",angry\r\nI am fed up with all of this,angry\r\nI am afraid I will fail,anxious\r\nI have been crying all day,sad\r\nI feel average today,neutral\r\nI had so much fun with my family,happy\r\nI feel neither good nor bad,neutral\r\n\"I can't believe they did that, I am so upset and angry\",angry\r\nMy mind feels still and clear,calm\r\nI feel disappointed in myself,sad\r\nI feel indifferent about it,neutral\r\nEverything is annoying me today,angry\r\nI am feeling cheerful and full of energy,happy\r\nI feel anxious and my heart is racing,anxious\r\nNot much happened today,neutral\r\nI am relaxed and not worried about anything,calm\r\nI feel depressed and have no energy,sad\r\nI feel worthless and tired of everything,sad\r\nI do not feel anything in particular,neutral\r\nI feel so down and empty,sad\r\nI am irritated by everything people say,angry\r\nI lost my temper today,angry\r\nI feel like I can't handle all this pressure,anxious\r\nI am scared that something bad will happen,anxious\r\nI feel proud of what I achieved today,happy\r\nI can't stop feeling down,sad\r\nI am so happy about my results,happy\r\nI am doing alright I suppose,neutral\r\nI am sick of being treated like this,angry\r\nI am enjoying a calm quiet moment,calm\r\nMy exams are close and I am really worried,anxious\r\nI am worried about everything,anxious\r\nI can't sleep because I am worrying,anxious\r\nI feel optimistic about tomorrow,happy\r\n\"Just a regular day, I guess\",neutral\r\nI am freaking out about everything,anxious\r\nWhat a fantastic day I had,happy\r\nI can't be happy right now,sad\r\nI am really mad at him,angry\r\nEverything feels hopeless,sad\r\nIt was an alright day,neutral\r\nIt is a slow peaceful morning,calm\r\nI lost someone close to me and I am grieving,sad\r\nI feel lonely and nobody understands me,sad\r\nI feel like a failure,sad\r\nI have an exam tomorrow and I am scared,anxious\r\nI am terrified of failing the interview,anxious\r\nNothing much to say about today,neutral\r\nI am delighted with how it went,happy\r\nI am furious with my boss,angry\r\nI am so mad I could scream,angry\r\nI feel balanced and steady today,calm\r\nI feel like screaming,angry\r\nI went to class and then came home,neutral\r\nI feel so isolated lately,sad\r\nI feel comfortable and safe at home,calm\r\nI feel tense and restless,anxious\r\nI feel panicked and cannot breathe properly,anxious\r\nMy friends surprised me and it was wonderful,happy\r\nI had lunch and did some chores,neutral\r\nI am so annoyed with my roommate,angry\r\nI feel so-so,neutral\r\nI am worried about the future,anxious\r\nI feel overwhelmed with deadlines,anxious\r\nNobody called me and I feel left out,sad\r\nI took a walk and now I feel calm,calm\r\nI feel confident and happy,happy\r\nI'm not able to relax because of work stress,anxious\r\nI'm really irritated with my family,angry\r\nI feel uneasy and nervous,anxious\r\nI feel peaceful and relaxed,calm\r\n\"Such a lovely day, I feel wonderful\",happy\r\nIt's been an average week so far,neutral\r\nToday was just an ordinary day,neutral\r\nI feel on edge all the time,anxious\r\nI am not okay,sad\r\nI am grateful and joyful today,happy\r\nI did nothing special today,neutral\r\nI feel rage building inside me,angry\r\n\"I am okay, maybe a bit bored\",neutral\r\nMy heart feels heavy,sad\r\nI feel so sad and nobody cares,sad\r\nI am outraged by how they behaved,angry\r\nIt makes me mad when people lie to me,angry\r\nThings are finally working out for me,happy\r\nI am feeling relaxed after meditation,calm\r\nI'm not feeling well mentally,sad\r\nEverything feels quiet and settled today,calm\r\nI feel alone even around people,sad\r\nMy breathing is slow and I feel tranquil,calm\r\nI just feel really unhappy,sad\r\nI feel gentle and unhurried today,calm\r\nEverything is going well for me lately,happy\r\nI hate how unfair this is,angry\r\nI miss someone so much it hurts,sad\r\nWhat a quiet relaxing evening,calm\r\n\"Stop bothering me, I am so annoyed\",angry\r\nI am so stressed about my exams,anxious\r\nI have so much to do and I feel stressed,anxious\r\nI am freaking out about my presentation,anxious\r\nI feel sad today,sad\r\nI feel centered and calm,calm\r\nJust another normal day,neutral\r\nI am heartbroken,sad\r\nI got the job and I am so excited,happy\r\nMy exam is coming and I feel so stressed,anxious\r\n\"I am just here, doing my routine\",neutral\r\nI feel resentful and bitter,angry\r\nI feel grounded and composed,calm\r\n\"Great news today, I could not stop smiling\",happy\r\nI am thrilled about my new project,happy\r\nI feel on top of the world,happy\r\nI am in a really good mood,happy\r\nI feel lonely and a bit lost,sad\r\nThe music made me feel peaceful,calm\r\n\"Nothing is bothering me, I feel content\",calm\r\nThis noise is driving me crazy and I am angry,angry\r\nI don't enjoy anything anymore,sad\r\n\"I'm not sure how I feel, maybe okay\",neutral\r\nI wanted to cry all evening,sad\r\nI am so stressed and I can't think straight,anxious\r\n\"I do not feel like doing anything, I feel low\",sad\r\naaj bahut khush hoon,happy\r\nmera din bahut accha tha,happy\r\nmujhe aaj bahut maza aaya,happy\r\nsab kuch badhiya chal raha hai,happy\r\nresult aa gaya aur main bahut khush hoon,happy\r\naaj mood ekdum mast hai,happy\r\ndost ke saath time bitake bahut accha laga,happy\r\nman bahut shaant hai,calm\r\naaj main bahut relax feel kar raha hoon,calm\r\nsab kuch theek aur sukoon wala lag raha hai,calm\r\nchai pee kar bahut aaram mila,calm\r\nmann halka aur shaant hai,calm\r\naaj dimag bilkul shaant hai,calm\r\nmeditation ke baad bahut accha aur calm lag raha hai,calm\r\naaj ka din normal tha,neutral\r\nkuch khaas nahi hua aaj,neutral\r\nbas aise hi din nikal gaya,neutral\r\nna accha na bura bas theek hai,neutral\r\nroz jaisa hi din tha,neutral\r\nmain theek hoon bas routine chal raha hai,neutral\r\naaj kuch special nahi tha,neutral\r\naaj bahut udaas hoon,sad\r\nmood kharab hai aur kuch accha nahi lag raha,sad\r\ndil bahut bhaari lag raha hai,sad\r\nmujhe bahut akela feel ho raha hai,sad\r\nmujhe rona aa raha hai,sad\r\nkisi ko meri parwah nahi hai,sad\r\nsab kuch bekaar lag raha hai,sad\r\nmujhe bahut tension ho rahi hai,anxious\r\nexam ki wajah se bahut ghabrahat ho rahi hai,anxious\r\nmujhe darr lag raha hai ki main fail ho jaunga,anxious\r\ndimag mein bahut overthinking chal rahi hai,anxious\r\nkal ka soch ke bahut stress ho raha hai,anxious\r\ndil bahut tez dhadak raha hai aur tension hai,anxious\r\nbahut pressure feel ho raha hai,anxious\r\nmujhe bahut gussa aa raha hai,angry\r\nmain bahut irritate ho gaya hoon,angry\r\nsab log mujhe pareshan kar rahe hain aur gussa aa raha hai,angry\r\nmujhe bahut frustration ho rahi hai,angry\r\nusne mera bahut insult kiya aur main bahut gusse mein hoon,angry\r\nmera dimag kharab ho gaya hai gusse se,angry\r\nbas ab bahut ho gaya main bahut naraz hoon,angry\r\nI am so sick of people interrupting me,angry\r\nhe never listens and it drives me insane,angry\r\nthat was completely unfair and I am boiling inside,angry\r\nmy blood is boiling right now,angry\r\nI cannot stand how rude they were,angry\r\n\"why does nobody respect my time, I am fed up\",angry\r\nI slammed the door because I was so annoyed,angry\r\nthey lied to me and I am really angry,angry\r\nI am so cross with myself for messing up,angry\r\nthis constant noise is making me furious,angry\r\nI'm livid that they cancelled again,angry\r\neveryone is getting on my nerves today,angry\r\nI feel so much resentment towards my team,angry\r\nI could not believe the nerve of that person,angry\r\nmujhe uski baat sunkar bahut gussa aaya,angry\r\nsab mujhe pareshan kar rahe hain aur mera mood gusse se kharab hai,angry\r\nmujhe bahut chidh ho rahi hai,angry\r\nusne jhooth bola aur mujhe bahut gussa hai,angry\r\nbahut irritation ho rahi hai har cheez se,angry\r\nmera sar gusse se phat raha hai,angry\r\nI am overjoyed with how the presentation went,happy\r\nbest day I've had in a long time,happy\r\nI feel so lucky to have good people around me,happy\r\nI got a promotion and cannot stop grinning,happy\r\nI feel energised and excited for the weekend,happy\r\nmy sister visited and we laughed all evening,happy\r\nI finally finished my project and I feel proud,happy\r\neverything just clicked today and I feel amazing,happy\r\nI'm in such a cheerful mood this morning,happy\r\nI feel hopeful and happy about the future,happy\r\ngot great news from the doctor and I feel so relieved and happy,happy\r\nI danced in the kitchen because I felt so good,happy\r\nmy day was lovely and full of small joys,happy\r\n\"I am so excited, my trip is tomorrow\",happy\r\naaj main bahut khush hoon kyunki mera selection ho gaya,happy\r\nbahut maza aaya aaj dosto ke saath,happy\r\nmujhe bahut accha lag raha hai aaj,happy\r\naaj ka din ekdum zabardast tha,happy\r\nmain bahut excited hoon kal ke liye,happy\r\nmera mood aaj bahut badhiya hai,happy\r\nI miss my family so much it hurts,sad\r\nI cried myself to sleep last night,sad\r\nI feel like nobody would notice if I disappeared from the group chat,sad\r\neverything feels grey and pointless lately,sad\r\nI feel so lonely in this new city,sad\r\nI keep thinking about everything I have lost,sad\r\nI feel hollow inside and tired of pretending,sad\r\nmy heart aches whenever I think of him,sad\r\nI feel low and I do not even know why,sad\r\nI have no motivation and feel really down,sad\r\nI let everyone down and feel terrible about it,sad\r\nit was a rough day and I just feel sad,sad\r\nI feel so small and unimportant,sad\r\nI feel like crying but nothing comes out,sad\r\nmujhe ghar ki bahut yaad aa rahi hai aur dil bhaari hai,sad\r\nmain bahut toota hua feel kar raha hoon,sad\r\naaj kuch bhi accha nahi lag raha,sad\r\nmujhe bahut akelapan lag raha hai,sad\r\ndil udaas hai aur rona aa raha hai,sad\r\nmujhe lagta hai koi mujhe samajhta nahi,sad\r\nI feel serene after sitting by the window with my tea,calm\r\nmy shoulders finally dropped and I feel relaxed,calm\r\nI am feeling peaceful and unhurried this evening,calm\r\nthe walk in the park made me feel so tranquil,calm\r\nI feel quiet and content inside,calm\r\nI took a deep breath and everything settled,calm\r\nthere is no rush and I feel at peace,calm\r\nI feel gentle and soft after yoga,calm\r\nmy mind is clear and I feel steady,calm\r\nlistening to rain makes me feel calm,calm\r\nI feel safe and comfortable right now,calm\r\nI am relaxed and enjoying the silence,calm\r\nI feel balanced after a good rest,calm\r\nI feel grounded and peaceful today,calm\r\naaj mann ekdum shaant hai,calm\r\nbaarish dekh kar bahut sukoon mil raha hai,calm\r\nmujhe bahut halka aur relaxed lag raha hai,calm\r\ndhyaan karne ke baad dimag shaant hai,calm\r\naaj koi tension nahi hai bahut aaram hai,calm\r\nsab kuch shaant aur theek lag raha hai,calm\r\n\"I went to work and came back, nothing unusual\",neutral\r\n\"it was an okay day, not great not bad\",neutral\r\nI do not have strong feelings about today,neutral\r\njust a quiet ordinary afternoon,neutral\r\nI am just getting through my to-do list,neutral\r\nnothing much is going on with me,neutral\r\n\"I feel fine, just a bit flat\",neutral\r\nI watched a show and went to bed,neutral\r\ntoday was pretty average,neutral\r\nI am neither happy nor sad right now,neutral\r\nsame routine as yesterday,neutral\r\n\"I don't know, I feel kind of blank\",neutral\r\nit's just another Tuesday,neutral\r\n\"I'm okay, just taking it as it comes\",neutral\r\naaj sab normal raha,neutral\r\nkuch khaas feel nahi ho raha bas aise hi hoon,neutral\r\ndin theek thaak nikal gaya,neutral\r\nna khushi na gham bas ek aam din,neutral\r\nroz ki tarah office gaya aur wapas aaya,neutral\r\nmain theek hoon kuch special nahi,neutral\r\nI cannot stop worrying about my results,anxious\r\nmy chest feels tight and my mind is racing,anxious\r\nI am dreading the meeting tomorrow,anxious\r\nI keep imagining the worst case,anxious\r\nI am so nervous about the presentation,anxious\r\nI feel jittery and cannot sit still,anxious\r\nwhat if I mess everything up,anxious\r\nI have so many deadlines I feel like I'm drowning,anxious\r\nI'm scared of what the doctor will say,anxious\r\nI feel like something bad is about to happen,anxious\r\nmy thoughts won't slow down at night,anxious\r\nI am panicking about the interview,anxious\r\nI feel overwhelmed and cannot cope with all this,anxious\r\nI'm terrified of letting people down,anxious\r\nmujhe kal ke interview ka bahut darr lag raha hai,anxious\r\ndil ghabra raha hai aur samajh nahi aa raha kya karun,anxious\r\nbahut zyada tension aur pressure hai mujh par,anxious\r\nmujhe neend nahi aa rahi kyunki main bahut soch raha hoon,anxious\r\nresult ka soch ke bahut dar lag raha hai,anxious\r\nmujhe lag raha hai main kuch sambhal nahi paunga,anxious\r\n";
+const RESPONSES = {"crisis":"I'm really glad you told me, and I'm concerned about you. You deserve support from a real person right now.\n\nIf you might act on these thoughts or you're in immediate danger, please call your local emergency number. In India you can reach Tele-MANAS at 14416 (free, 24/7). Elsewhere, you can find a crisis line at findahelpline.com.\n\nIf you can, tell someone near you how you feel. I'm here to keep talking too. Are you safe right now?","keywords":[{"pattern":"(sleep|insomnia|can'?t sleep|exhaust)","replies":["Poor sleep makes everything feel harder. Try dimming lights and putting screens away 30 minutes before bed, and keep a steady wake-up time. What does your night usually look like?"]},{"pattern":"(motivat|lazy|procrastin|stuck|no energy|can'?t focus|unmotivated)","replies":["Motivation usually follows action, not the other way around. Pick something that takes only 5 minutes and start there. What could that be today?","Being stuck is common, and it isn't laziness. Break the task into the smallest possible step. What would that first step be?"]},{"pattern":"(lonely|alone|no one|nobody|isolated|left out)","replies":["Feeling lonely is painful, and it doesn't mean something is wrong with you. I'm here with you now. Is there one person you could send a small message to today?","I'm glad you reached out. Loneliness often eases with small connections. Would you like to talk about what's been making you feel this way?"],"mood":"sad"},{"pattern":"^(hi|hello|hey|hii+|namaste|good (morning|evening|afternoon))\\b","replies":["Hello! I'm glad you're here. How are you feeling today?"]},{"pattern":"(thank|thanks|helpful)","replies":["You're welcome. I'm here whenever you want to talk. 💙"]}],"emotions":{"sad":["I'm really sorry you're feeling this way. It's okay to feel sad, and I'm glad you said it out loud. Do you want to tell me what's been weighing on you?","That sounds heavy. You don't have to push the feeling away here. What do you think set it off today?"],"anxious":["Feeling stressed or anxious is your mind telling you that you're carrying a lot. Let's make it smaller. Try one slow breath: in for 4, out for 6. What is pressing on you most right now?","Anxiety can feel really loud. Name 5 things you can see and 4 you can hear. It helps bring you back to right now. What's making you anxious?"],"angry":["It makes sense to feel frustrated. Before anything else, let your exhale be long and slow a few times. What happened?","Anger often sits on top of hurt or stress. Want to tell me what triggered it?"],"happy":["That's lovely to hear! What's been going well? Holding onto good moments helps on harder days.","I'm glad you're feeling good. Want to log it in the Mood Tracker so you can look back on it?"],"calm":["That sounds peaceful. What helped you get to this calm place? It's worth remembering for busier days.","I'm glad you feel settled. Would you like a few ideas to keep that calm going?"],"neutral":["Thank you for sharing that. Can you tell me a bit more about how your day has been?","That's okay. Not every day has to be big. Is there anything small you'd like to feel better about?"]},"fallback":["Thank you for sharing that. Can you tell me a bit more about how it's making you feel?","I'm listening. What part of this is on your mind the most?","That makes sense. How long have you been feeling this way?"]};
+const model = trainClassifier(parseCSV(DATASET_CSV));
+const engine = createEngine(RESPONSES, model.classify);
+function reply(text){ return engine(text); }
+
+/* ---------- nav + router ---------- */
+const NAV = [
+  ['dashboard','🏠','Dashboard'],['chat','💬','Chat AI'],['tracker','📊','Mood Tracker'],
+  ['analytics','📈','Mood Analytics'],['voice','🎙️','Voice Emotion'],['wellness','🧘','AI Wellness'],['settings','⚙️','Settings']
+];
+let route = 'dashboard';
+function go(r){ route = r; renderNav(); render(); window.scrollTo({top:0}); }
+function renderNav(){
+  $('#nav').innerHTML = NAV.map(([id,ic,l])=>
+    `<button class="nav" data-r="${id}" ${id===route?'aria-current="page"':''}><span class="ic" aria-hidden="true">${ic}</span>${l}</button>`).join('');
+  document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.r));
+}
+function render(){
+  const v = $('#view');
+  ({dashboard:vDash,chat:vChat,tracker:vTracker,analytics:vAnalytics,voice:vVoice,wellness:vWellness,settings:vSettings}[route])(v);
+}
+
+/* ---------- charts ---------- */
+function barChart(){
+  const keys = Object.keys(MOODS), counts = keys.map(k=>S.records.filter(r=>r.mood===k).length);
+  const max = Math.max(4, ...counts), W=620,H=260,L=34,B=34,T=14, bw=(W-L)/keys.length;
+  let g='';
+  for(let i=0;i<=max;i++){ const y=T+(H-T-B)*(1-i/max); g+=`<line class="grid" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${i}</text>`; }
+  keys.forEach((k,i)=>{
+    const h=(H-T-B)*counts[i]/max, x=L+i*bw+bw*.18, w=bw*.64;
+    g+=`<rect x="${x}" y="${H-B-h}" width="${w}" height="${h}" rx="6" fill="${MOODS[k].c}"><title>${MOODS[k].label}: ${counts[i]}</title></rect>`;
+    g+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle">${MOODS[k].label}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of how often each mood was recorded">${g}</svg>`;
+}
+function lineChart(){
+  const recs = S.records.slice(0,12).reverse();
+  if(recs.length<2) return '';
+  const W=700,H=300,L=64,R=16,T=16,B=36, n=recs.length;
+  const X=i=>L+(W-L-R)*i/(n-1), Y=v=>T+(H-T-B)*(1-(v-1)/4);
+  let g='';
+  [['Happy',5],['Calm',4],['Neutral',3],['Anxious',2],['Low',1]].forEach(([l,v])=>{
+    g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-10}" y="${Y(v)+4}" text-anchor="end">${l}</text>`;
+  });
+  const pts = recs.map((r,i)=>[X(i),Y(MOODS[r.mood].y)]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const [x0,y0]=pts[i],[x1,y1]=pts[i+1],cx=(x0+x1)/2;
+    d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`;
+  }
+  g+=`<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{
+    g+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"><title>${MOODS[recs[i].mood].label}, ${fmt(recs[i].t)}</title></circle>`;
+    g+=`<text x="${p[0]}" y="${H-12}" text-anchor="middle">${i+1}</text>`;
+  });
+  return `<div class="scroll-x"><svg class="chart" style="min-width:520px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of your last ${n} moods">${g}</svg></div>`;
+}
+function recordRows(list){
+  return `<div class="list">`+list.map(r=>`
+    <div class="row"><div class="chip-e" style="background:${MOODS[r.mood].bg}">${MOODS[r.mood].e}</div>
+      <div><b>${MOODS[r.mood].label}</b><small>${r.source==='Voice Detection'?'🎙️ Voice Detection':'📊 Mood Tracker'}${r.conf?` · ${r.conf}% confidence`:''}${r.note?` · ${esc(r.note)}`:''}</small></div>
+      <div class="when">${fmt(r.t)}</div></div>`).join('')+`</div>`;
+}
+function emptyBlock(msg){
+  return `<div class="empty"><div style="font-size:34px">🌱</div><p>${msg}</p>
+    <button class="btn small" data-act="log">Log your first mood</button>
+    <button class="btn small ghost" data-act="sample">Load sample data</button></div>`;
+}
+function wireEmpty(){
+  document.querySelectorAll('[data-act="log"]').forEach(b=>b.onclick=()=>go('tracker'));
+  document.querySelectorAll('[data-act="sample"]').forEach(b=>b.onclick=loadSample);
+}
+function loadSample(){
+  const seq=['neutral','happy','calm','happy','sad','calm','happy','calm','neutral','anxious','happy','sad'];
+  const now=Date.now();
+  seq.forEach((m,i)=>{
+    const voice = i%5===4;
+    S.records.push({id:now-i,mood:m,source:voice?'Voice Detection':'Mood Tracker',note:'',conf:voice?Math.round(62+Math.random()*20):null,t:now-(seq.length-i)*86400000/2});
+  });
+  S.records.sort((a,b)=>b.t-a.t); save(); toast('Sample data added'); render();
+}
+
+/* ---------- views ---------- */
+function vDash(v){
+  const l=latest(), mc=mostCommon(), voice=S.records.filter(r=>r.source==='Voice Detection').length;
+  const name = S.profile.name ? `, ${esc(S.profile.name)}` : '';
+  const needsLog = S.reminders && !(l && sameDay(l.t,Date.now()));
+  v.innerHTML = `
+    <h2 class="page grad">Hello${name} 💜</h2><p class="sub">Here is how your mind has been doing lately.</p>
+    ${needsLog?`<div class="banner"><span style="font-size:24px">🔔</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged a mood today.</small></div><button class="btn small" id="chk">Check in</button></div>`:''}
+    <div class="stats">
+      <div class="stat"><div class="si">📊</div><div><b>${S.records.length}</b><span>Mood records</span></div></div>
+      <div class="stat"><div class="si">${l?MOODS[l.mood].e:'—'}</div><div><b>${l?MOODS[l.mood].label:'None yet'}</b><span>Latest mood</span></div></div>
+      <div class="stat"><div class="si">🎙️</div><div><b>${voice}</b><span>Voice records</span></div></div>
+      <div class="stat"><div class="si">${mc?MOODS[mc.mood].e:'—'}</div><div><b>${mc?MOODS[mc.mood].label:'None yet'}</b><span>Most common</span></div></div>
+    </div>
+    <div class="card"><h3>📊 Mood Distribution</h3><p class="hint">How often each mood has been recorded.</p>${S.records.length?barChart():emptyBlock('No moods recorded yet.')}</div>
+    ${l?`
+    <div class="card"><h3>💗 Latest Emotional Status</h3>
+      <div class="status"><div class="big">${MOODS[l.mood].e}</div><div><b>${MOODS[l.mood].label}</b>
+      <small>${l.source==='Voice Detection'?'Detected from voice':'Logged in Mood Tracker'}${l.conf?` · confidence ${l.conf}%`:''}<br>Recorded ${fmt(l.t)}</small></div></div></div>
+    <div class="card"><h3>🤖 AI Wellness Recommendation</h3><p class="hint">Based on your latest mood.</p>
+      <div class="recs">
+        <button class="rec" data-go="wellness"><span class="ri">🎵</span><b>Music</b><span>${RECS[l.mood].music.d}</span><em>View recommendation</em></button>
+        <button class="rec" data-go="wellness"><span class="ri">🧘</span><b>Exercise</b><span>${RECS[l.mood].ex.d}</span><em>View exercises</em></button>
+        <button class="rec" data-go="wellness"><span class="ri">💡</span><b>Wellness Tip</b><span>${RECS[l.mood].tip.split('.')[0]}.</span><em>View wellness tip</em></button>
+      </div></div>
+    <div class="card"><h3>🕘 Recent Mood Records</h3><p class="hint">Your latest mood tracking history.</p>${recordRows(S.records.slice(0,6))}</div>`:''}
+    <p class="disclaimer">💙 MindCare AI shares general wellness information and emotional support. It is not a substitute for professional medical care.</p>`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const c=$('#chk'); if(c) c.onclick=()=>go('tracker');
+  wireEmpty();
+}
+
+let typing=false;
+function chatHTML(){
+  return S.chat.map((m,i)=>m.role==='user'
+    ? `<div class="m user"><div class="bub">${esc(m.text)}</div></div>`
+    : `<div class="m"><div class="av" aria-hidden="true">💜</div><div><div class="bub">${esc(m.text)}</div><button class="listen" data-i="${i}">🔊 Listen</button></div></div>`).join('')
+    + (typing?`<div class="m"><div class="av" aria-hidden="true">💜</div><div class="bub"><div class="dots" aria-label="MindCare AI is typing"><i></i><i></i><i></i></div></div></div>`:'');
+}
+function vChat(v){
+  if(!S.chat.length) S.chat.push({role:'bot',text:"Hi! I'm MindCare AI 💙 I'm here to listen and support your general wellness. How are you feeling today?"});
+  v.innerHTML = `
+    <div class="chat-top">${['I feel sad today',"I'm feeling stressed",'I feel lonely','I need some motivation'].map(q=>`<button class="qchip">${q}</button>`).join('')}</div>
+    <div class="card chatbox">
+      <div class="msgs" id="msgs" role="log" aria-live="polite">${chatHTML()}</div>
+      <div class="composer">
+        <textarea id="inp" rows="1" placeholder="Tell me how you're feeling…" aria-label="Message"></textarea>
+        <button class="send" id="send" aria-label="Send">➤</button>
+      </div>
+    </div>
+    <p class="disclaimer">Enter to send · Shift + Enter for a new line<br>MindCare AI gives general wellness support. It is not a substitute for professional care.</p>`;
+  const msgs=$('#msgs'), inp=$('#inp');
+  const down=()=>{msgs.scrollTop=msgs.scrollHeight};
+  function wireListen(){ msgs.querySelectorAll('.listen').forEach(b=>b.onclick=()=>{
+    if(!('speechSynthesis' in window)) return toast('Listening is not supported in this browser');
+    speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(S.chat[b.dataset.i].text));
+  });}
+  function refresh(){ msgs.innerHTML=chatHTML(); wireListen(); down(); }
+  function send(t){
+    t=(t||inp.value).trim(); if(!t||typing) return;
+    inp.value=''; S.chat.push({role:'user',text:t}); typing=true; refresh();
+    const r=reply(t);
+    setTimeout(()=>{
+      typing=false; S.chat.push({role:'bot',text:r.text,mood:r.mood});
+      if(S.chat.length>80) S.chat=S.chat.slice(-80);
+      save(); if(route==='chat') refresh();
+    },900+Math.random()*500);
+  }
+  $('#send').onclick=()=>send();
+  inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} };
+  document.querySelectorAll('.qchip').forEach(b=>b.onclick=()=>send(b.textContent));
+  wireListen(); down();
+}
+
+function vTracker(v){
+  let sel=null;
+  v.innerHTML=`
+    <h2 class="page grad">How are you feeling today? 💗</h2><p class="sub">Take a moment to check in with yourself.</p>
+    <div class="card"><h3 class="center">Select your mood</h3>
+      <div class="moods" role="group" aria-label="Mood">${TRACKER_MOODS.map(k=>`<button class="mood-btn" data-m="${k}" aria-pressed="false" style="background:${MOODS[k].bg}"><span class="e">${MOODS[k].e}</span>${MOODS[k].label}</button>`).join('')}</div>
+      <label class="lbl" for="note">Add a note</label>
+      <textarea class="note" id="note" rows="3" placeholder="How was your day?"></textarea>
+      <div class="center" style="margin-top:20px"><button class="btn" id="save" disabled>Save mood</button></div>
+    </div>`;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.onclick=()=>{
+    sel=b.dataset.m; document.querySelectorAll('.mood-btn').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('#save').disabled=false;
+  });
+  $('#save').onclick=()=>{ addRecord(sel,'Mood Tracker',$('#note').value.trim()); toast('Mood saved 💜'); go('dashboard'); };
+}
+
+function vAnalytics(v){
+  const recs=S.records;
+  if(!recs.length){ v.innerHTML=`<h2 class="page">Mood Analytics</h2><p class="sub">See patterns in how you feel.</p><div class="card">${emptyBlock('Analytics appear after you log a few moods.')}</div>`; wireEmpty(); return; }
+  const keys=Object.keys(MOODS), counts=keys.map(k=>recs.filter(r=>r.mood===k).length).map((n,i)=>[keys[i],n]).filter(x=>x[1]>0);
+  let acc=0; const total=recs.length;
+  const stops=counts.map(([k,n])=>{const a=acc/total*100;acc+=n;return `${MOODS[k].c} ${a}% ${acc/total*100}%`}).join(',');
+  const last7=recs.filter(r=>r.t>Date.now()-7*86400000);
+  const avg=last7.length?(last7.reduce((s,r)=>s+MOODS[r.mood].y,0)/last7.length):null;
+  const voice=recs.filter(r=>r.source==='Voice Detection').slice(0,4);
+  v.innerHTML=`
+    <h2 class="page">Mood Analytics</h2><p class="sub">See patterns in how you feel.</p>
+    <div class="card"><h3>📈 Mood Trend</h3><p class="hint">How your mood changes across your last ${Math.min(12,total)} entries.</p>
+      ${total>=2?lineChart():'<p class="empty">Log at least two moods to see a trend.</p>'}</div>
+    <div class="card"><h3>🍩 Mood Composition</h3><p class="hint">Share of each mood across all ${total} records.</p>
+      <div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops})" role="img" aria-label="Mood composition"></div>
+      <div class="legend">${counts.map(([k,n])=>`<div><i style="background:${MOODS[k].c}"></i>${MOODS[k].label}: ${n} (${Math.round(n/total*100)}%)</div>`).join('')}</div></div></div>
+    <div class="card"><h3>🗓️ This week</h3><p class="hint">${last7.length?`${last7.length} entries in the last 7 days. Average mood: <b>${avg>=4?'Positive':avg>=3?'Steady':avg>=2?'A bit low':'Low'}</b>.`:'No entries in the last 7 days.'}</p></div>
+    <div class="card"><h3>🎙️ Voice Emotion Detection</h3><p class="hint">Your most recent voice check-ins.</p>
+      ${voice.length?recordRows(voice):'<p class="empty">No voice check-ins yet. Try one from Voice Emotion.</p>'}</div>`;
+}
+
+/* ---------- voice emotion (heuristic, runs on-device) ---------- */
+function classify(f){
+  // f: {energy, variance, centroid, pauses}; thresholds tuned for typical mic input
+  let s={happy:0,calm:0,neutral:0,sad:0,anxious:0,angry:0};
+  const hiE=f.energy>0.09, loE=f.energy<0.03, hiV=f.variance>0.0012, loV=f.variance<0.0003, hiC=f.centroid>1800, loC=f.centroid<1000;
+  if(loE){ s.sad+=2; s.calm+=1.5; } if(loV){ s.sad+=1.2; s.neutral+=1; s.calm+=1; }
+  if(loC){ s.sad+=1.2; s.calm+=1; } if(f.pauses>0.55){ s.sad+=1.5; }
+  if(hiE&&hiV){ s.happy+=2; s.angry+=1.2; } if(hiC){ s.happy+=1; s.anxious+=1.4; }
+  if(hiE&&hiC&&f.pauses<0.2){ s.angry+=1.5; s.anxious+=0.6; }
+  if(hiV&&!hiE){ s.anxious+=1.5; }
+  s.neutral+=1.2;
+  const sorted=Object.entries(s).sort((a,b)=>b[1]-a[1]);
+  const [mood,top]=sorted[0], sum=Object.values(s).reduce((a,b)=>a+b,0);
+  return {mood, conf:Math.round(Math.min(85,Math.max(55,40+top/sum*100)))};
+}
+function vVoice(v){
+  v.innerHTML=`
+    <div class="card voice">
+      <div class="orb" id="orb" aria-hidden="true">🎙️</div>
+      <h2 class="page" style="font-size:26px">Voice Emotion Detection</h2>
+      <p class="sub" style="margin-bottom:18px">Speak naturally for about 6 seconds and MindCare AI will estimate how you sound.</p>
+      <button class="btn" id="rec">Start recording</button>
+      <div class="meter" id="meterw" hidden><i id="meter"></i></div>
+      <p id="vstat" class="sub" style="margin:14px 0 0" aria-live="polite"></p>
+      <div id="vres"></div>
+      <p class="disclaimer" style="margin-top:22px">This is an estimate from loudness, pitch-like brightness and pauses in your voice. It runs on your device, and no audio is saved or uploaded. It isn't a diagnosis.</p>
+    </div>`;
+  $('#rec').onclick=startVoice;
+}
+async function startVoice(){
+  const btn=$('#rec'), stat=$('#vstat'), orb=$('#orb'), meter=$('#meter');
+  $('#vres').innerHTML='';
+  let stream;
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    stat.textContent='Microphone is not available here. Allow mic access in your browser, or run a demo analysis instead.';
+    $('#vres').innerHTML='<button class="btn ghost small" id="demo" style="margin-top:12px">Run demo analysis</button>';
+    $('#demo').onclick=()=>showVoiceResult(classify({energy:.02+Math.random()*.1,variance:Math.random()*.002,centroid:700+Math.random()*1500,pauses:Math.random()*.7}),true);
+    return;
+  }
+  btn.disabled=true; orb.classList.add('live'); $('#meterw').hidden=false;
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+  const td=new Float32Array(an.fftSize), fd=new Uint8Array(an.frequencyBinCount);
+  const E=[],C=[]; let silent=0,count=0; const T0=performance.now(), DUR=6000;
+  await new Promise(res=>{
+    const tick=()=>{
+      const el=performance.now()-T0;
+      an.getFloatTimeDomainData(td); an.getByteFrequencyData(fd);
+      let sum=0; for(const x of td) sum+=x*x; const rms=Math.sqrt(sum/td.length);
+      let num=0,den=0; for(let i=0;i<fd.length;i++){num+=i*fd[i];den+=fd[i];}
+      const cen=den?(num/den)*(ctx.sampleRate/an.fftSize):0;
+      count++; if(rms<0.012) silent++; else { E.push(rms); C.push(cen); }
+      meter.style.width=Math.min(100,rms*600)+'%';
+      stat.textContent=`Listening… ${Math.max(0,Math.ceil((DUR-el)/1000))}s`;
+      if(el<DUR) setTimeout(tick,60); else res();
+    };
+    tick();
+  });
+  stream.getTracks().forEach(t=>t.stop()); ctx.close();
+  orb.classList.remove('live'); $('#meterw').hidden=true; btn.disabled=false; btn.textContent='Record again';
+  if(E.length<10){ stat.textContent="I couldn't hear much. Move closer to your mic and try again."; return; }
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const energy=mean(E), variance=mean(E.map(x=>(x-energy)**2)), centroid=mean(C), pauses=silent/count;
+  showVoiceResult(classify({energy,variance,centroid,pauses}));
+}
+function showVoiceResult(r,demo){
+  $('#vstat').textContent=demo?'Demo result (not from your voice):':'Analysis complete.';
+  const m=MOODS[r.mood];
+  $('#vres').innerHTML=`<div class="result"><div class="big">${m.e}</div><div><b style="font-size:22px">${m.label}</b><br><small style="color:var(--muted)">Confidence ${r.conf}%</small></div></div>
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn small" id="vsave">Save to my records</button><button class="btn small ghost" id="vrec">See recommendations</button></div>`;
+  $('#vsave').onclick=()=>{ addRecord(r.mood,'Voice Detection','',r.conf); toast('Voice result saved 💜'); $('#vsave').disabled=true; };
+  $('#vrec').onclick=()=>{ if(!demo&&!$('#vsave').disabled) addRecord(r.mood,'Voice Detection','',r.conf); go('wellness'); };
+}
+
+function vWellness(v){
+  const l=latest();
+  if(!l){ v.innerHTML=`<h2 class="page">AI Wellness</h2><p class="sub">Suggestions that fit how you feel.</p><div class="card">${emptyBlock('Log a mood and I will suggest music, movement and a tip.')}</div>`; wireEmpty(); return; }
+  const R=RECS[l.mood];
+  v.innerHTML=`
+    <h2 class="page">AI Wellness</h2><p class="sub">Suggestions based on your latest mood: ${MOODS[l.mood].e} ${MOODS[l.mood].label}.</p>
+    <div class="card" style="display:flex;gap:14px;align-items:center"><span style="font-size:30px">💡</span><div><b>${R.head}</b><br><small style="color:var(--muted)">${R.tip}</small></div></div>
+    <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="font-size:34px">🎵</span>
+      <div style="flex:1;min-width:200px"><h3>Music Recommendation</h3><small style="color:var(--muted)">${R.music.t}</small></div>
+      <a class="btn small" style="background:#1db954;text-decoration:none;box-shadow:none" target="_blank" rel="noopener noreferrer" href="https://open.spotify.com/search/${encodeURIComponent(R.music.q)}">Open in Spotify</a></div>
+    <div class="card"><div style="display:flex;gap:16px;align-items:center;margin-bottom:12px"><span style="font-size:34px">🧘</span><div><h3>Exercise Recommendation</h3><small style="color:var(--muted)">Recommended activities</small></div></div>
+      <ul class="check">${R.ex.list.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <p class="disclaimer">💙 These are general wellness suggestions, not medical advice.</p>`;
+}
+
+function vSettings(v){
+  const p=S.profile; let editing=false, photo=p.photo;
+  const av=(ph,cls='')=>`<div class="avatar ${cls}">${ph?`<img src="${ph}" alt="Profile photo">`:'👤'}</div>`;
+  function draw(){
+    v.innerHTML=`
+      <h2 class="page">Settings</h2><p class="sub">Manage your MindCare AI preferences.</p>
+      <div class="card">
+        <div class="sec-t" style="margin-top:0">Account</div>
+        ${editing?`
+          <div class="center" style="padding-top:8px">${av(photo,'lg')}
+            <input type="file" id="file" accept="image/*" hidden>
+            <button class="btn small" id="pick">Choose profile photo</button> <button class="btn small ghost" id="rm">Remove photo</button></div>
+          <label class="lbl" for="nm" style="margin-top:18px">Your name</label><input class="txt" id="nm" type="text" maxlength="40" value="${esc(p.name)}">
+          <div style="margin-top:16px;display:flex;gap:10px"><button class="btn small" id="sv">Save profile</button><button class="btn small ghost" id="cn">Cancel</button></div>`
+        :`<div class="set-row">${av(p.photo)}<div class="t"><b>Profile</b><small>Welcome, ${esc(p.name||'friend')}</small></div><button class="btn small ghost" id="ed">Edit</button></div>`}
+        <div class="sec-t">Wellness</div>
+        <div class="set-row"><div class="t"><b>Daily wellness reminders</b><small>${S.reminders?'Reminders are enabled':'Reminders are off'}</small>${S.reminders?'<br><small style="color:#22a36a">✓ Daily reminder is active</small>':''}</div>
+          <button class="switch" role="switch" aria-checked="${S.reminders}" aria-label="Daily wellness reminders" id="rem"></button></div>
+        <div class="sec-t">Privacy</div>
+        <div class="set-row"><div class="t"><b>Mood data</b><small>Your mood records are stored locally in your browser.</small></div><span style="color:#d28b1a;font-weight:800;font-size:13px">🔒 Protected</span></div>
+        <div class="set-row"><div class="t"><b>Privacy information</b><small>Learn how MindCare AI handles your information.</small></div><button class="btn small ghost" id="priv">View</button></div>
+        <p id="privtxt" hidden style="margin:0 0 8px;padding:12px 14px;background:var(--soft);border-radius:12px;font-size:14px;color:var(--muted)">MindCare AI keeps your mood records, chat and profile in this browser only. Voice is analysed on your device and never recorded or uploaded. "Clear all data" removes everything.</p>
+        <div class="sec-t">Your data</div>
+        <div class="set-row"><div class="t"><b>Export records</b><small>Copy your mood history as JSON.</small></div><button class="btn small ghost" id="exp">Copy</button></div>
+        <div class="set-row"><div class="t"><b>Reload demo data</b><small>Brings back the sample records shown in the demo.</small></div><button class="btn small ghost" id="demo">Reload</button></div>
+        <div class="set-row"><div class="t"><b>Clear all data</b><small>Deletes records, chat and profile from this browser.</small></div><button class="btn small danger" id="clr">Clear</button></div>
+      </div>`;
+    wire();
+  }
+  function wire(){
+    const g=id=>$('#'+id);
+    if(g('ed')) g('ed').onclick=()=>{editing=true;photo=p.photo;draw();};
+    if(g('cn')) g('cn').onclick=()=>{editing=false;draw();};
+    if(g('pick')){ g('pick').onclick=()=>g('file').click();
+      g('file').onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+        if(f.size>3*1024*1024) return toast('Choose a photo under 3 MB');
+        const fr=new FileReader(); fr.onload=()=>{
+          const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'),s=240,r=Math.min(img.width,img.height);
+            c.width=c.height=s; c.getContext('2d').drawImage(img,(img.width-r)/2,(img.height-r)/2,r,r,0,0,s,s);
+            photo=c.toDataURL('image/jpeg',.8); draw(); }; img.src=fr.result; }; fr.readAsDataURL(f); }; }
+    if(g('rm')) g('rm').onclick=()=>{photo='';draw();};
+    if(g('sv')) g('sv').onclick=()=>{ p.name=g('nm').value.trim(); p.photo=photo; save(); editing=false; toast('Profile saved'); draw(); };
+    g('rem').onclick=()=>{ S.reminders=!S.reminders; save(); draw(); };
+    g('priv').onclick=()=>{ const t=g('privtxt'); t.hidden=!t.hidden; };
+    g('demo').onclick=()=>{ seedDemo(true); toast('Demo data reloaded'); draw(); };
+    g('exp').onclick=async()=>{ try{ await navigator.clipboard.writeText(JSON.stringify(S.records,null,2)); toast('Copied to clipboard'); }catch(e){ toast('Copy is blocked in this browser'); } };
+    let armed=false;
+    g('clr').onclick=()=>{
+      if(!armed){ armed=true; g('clr').textContent='Click again to confirm'; setTimeout(()=>{ armed=false; const b=g('clr'); if(b) b.textContent='Clear'; },4000); return; }
+      S.records=[]; S.chat=[]; S.profile={name:'',photo:''}; S.seeded=true; save(); toast('All data cleared'); draw();
+    };
+  }
+  draw();
+}
+
+renderNav(); render();
+</script>
+</body>
+</html>

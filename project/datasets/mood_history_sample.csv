@@ -1,0 +1,43 @@
+days_ago,mood,source,confidence,intensity,tags,note
+28,neutral,Mood Tracker,,2,Study,
+28,sad,Voice Detection,65,,,
+27,calm,Mood Tracker,,3,Family;Work,Slow morning
+26,happy,Mood Tracker,,3,Family,Good day
+25,neutral,Mood Tracker,,3,Work,
+24,sad,Mood Tracker,,3,Work,Felt low
+23,anxious,Mood Tracker,,3,Study,Lots to do
+22,happy,Mood Tracker,,4,Friends,Good day
+21,happy,Mood Tracker,,5,Friends,Felt light
+20,happy,Mood Tracker,,4,Exercise,Felt light
+20,neutral,Mood Tracker,,2,Sleep,
+19,calm,Mood Tracker,,3,Exercise,Slow morning
+18,calm,Mood Tracker,,4,Friends,Slow morning
+17,anxious,Mood Tracker,,4,Friends;Money,Lots to do
+16,happy,Mood Tracker,,2,Family,Good day
+16,anxious,Voice Detection,75,,,
+15,calm,Mood Tracker,,4,Sleep,Slow morning
+14,anxious,Mood Tracker,,4,Money;Sleep,Busy week
+14,sad,Voice Detection,61,,,
+13,sad,Mood Tracker,,5,Money,Felt low
+12,sad,Mood Tracker,,4,Health,
+12,anxious,Voice Detection,63,,,
+11,sad,Mood Tracker,,4,Health,Felt low
+11,neutral,Voice Detection,69,,,
+10,sad,Mood Tracker,,4,Study,
+10,calm,Mood Tracker,,4,Exercise,Slow morning
+9,sad,Mood Tracker,,4,Study,
+9,neutral,Mood Tracker,,4,Study,Ordinary day
+8,sad,Mood Tracker,,3,Health,Felt low
+8,sad,Voice Detection,63,,,
+7,sad,Mood Tracker,,4,Money,Felt low
+7,neutral,Mood Tracker,,3,Work,Ordinary day
+6,calm,Mood Tracker,,3,Exercise,Quiet evening
+6,calm,Mood Tracker,,2,Exercise;Sleep,Slow morning
+5,calm,Voice Detection,65,,,
+4,happy,Mood Tracker,,5,Friends,Good day
+4,happy,Mood Tracker,,4,Friends,Felt light
+3,neutral,Mood Tracker,,4,Study,
+3,happy,Mood Tracker,,3,Exercise,Good day
+2,happy,Mood Tracker,,5,Family,Good day
+2,calm,Mood Tracker,,4,Friends,Slow morning
+1,anxious,Mood Tracker,,5,Money,Lots to do
